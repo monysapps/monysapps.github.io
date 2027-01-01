@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <title>MONYs Apps</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Apps for PC gamers, made by MONYs. First up: Hotdrop, a free ping checker, lag finder and tweak app for Fortnite players.">
+<meta name="description" content="Free apps for PC gamers, made by MONYs: fix your lag, warm up your aim, and turn clips into TikToks.">
 <meta name="theme-color" content="#ffb9c8">
-<meta property="og:title" content="MONYs Apps"><meta property="og:description" content="Apps for PC gamers. First up: Hotdrop, free for Fortnite players.">
+<meta property="og:title" content="MONYs Apps"><meta property="og:description" content="Free apps for PC gamers: fix your lag, warm up your aim, and turn clips into TikToks.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@400..700&display=swap">
@@ -15,8 +15,10 @@
 <body>
 <nav class="top" aria-label="Main">
   <a class="home" href="index.html"><svg viewBox="0 0 46 28" aria-hidden="true"><rect width="46" height="28" rx="5" fill="#35063e"/><ellipse cx="23" cy="14" rx="9" ry="10.5" fill="#ffb9c8"/><path d="M18.600 19V9.400h2.300l2.100 4 2.100-4h2.300V19h-2.300v-5l-2.100 3.700-2.100-3.700v5z" fill="#35063e"/></svg>MONYs Apps</a>
-  <a class="opt" href="#apps">Apps</a>
-  <a href="hotdrop.html">Hotdrop</a>
+  <a class="few" href="#apps">Apps</a>
+  <a class="opt" href="hotdrop.html">Hotdrop</a>
+  <a class="opt" href="heat-check/index.html">Heat Check</a>
+  <a class="opt" href="shortstack/index.html">Shortstack</a>
 </nav>
 
 <header class="note">
@@ -24,8 +26,8 @@
   <div class="in">
     <div>
       <h1><span>MONYs</span> <span>Apps</span></h1>
-      <p class="lead">Apps for PC gamers. The first one is Hotdrop: it checks your Fortnite ping, finds your lag and tweaks Windows, and it costs nothing.</p>
-      <div class="btns"><a class="btn" href="hotdrop.html">Get Hotdrop free</a><a class="btn line" href="hotdrop.html#video">Watch the video</a></div>
+      <p class="lead">Free apps for PC gamers. Fix your lag, warm up your aim, and turn your best clips into TikToks.</p>
+      <div class="btns"><a class="btn" href="#apps">See the apps</a><a class="btn line" href="hotdrop.html">Get Hotdrop</a></div>
     </div>
     <div class="portrait"><canvas id="globe" role="img" aria-label="An engraved globe with Fortnite's server cities marked. Drag to spin it."></canvas></div>
   </div>
@@ -34,7 +36,39 @@
 
 <main>
 <!-- APPS. To add another app: copy one <section> like this, change the text, picture and links, and put the newest first. -->
-<section class="band night" id="apps">
+<section class="band short" id="apps">
+  <div class="in app">
+    <div>
+      <h2 class="name"><img src="shortstack/icon.svg" width="64" height="64" alt="">Shortstack</h2>
+      <p class="lead">Turns a gameplay clip into a tall video for TikTok and Shorts.</p>
+      <ul class="ticks">
+        <li>Puts your facecam on top and your gameplay underneath</li>
+        <li>Adds big words, and shows what the app's buttons will cover</li>
+        <li>No watermark, and your clip never leaves your computer</li>
+      </ul>
+      <div class="btns"><a class="btn" href="shortstack/index.html">Open Shortstack</a></div>
+    </div>
+    <a class="turn" href="shortstack/index.html"><img src="img/shortstack-before.webp" width="1280" height="720" alt="A widescreen gameplay clip with a facecam in the corner"><img src="img/shortstack-after.webp" width="540" height="960" alt="The same clip as a tall video, with the facecam on top and the words 1v4 to win the cash cup"></a>
+  </div>
+</section>
+
+<section class="band heat">
+  <div class="in app">
+    <div>
+      <h2 class="name"><img src="heat-check/icon.svg" width="64" height="64" alt="">Heat Check</h2>
+      <p class="lead soft">A 3-minute aim warm-up that runs in your browser.</p>
+      <ul class="ticks">
+        <li>Uses your real Fortnite sensitivity and DPI</li>
+        <li>Four drills: flicks, micro, tracking and peeks</li>
+        <li>Tells you if you overshoot, and keeps your past scores</li>
+      </ul>
+      <div class="btns"><a class="btn hot" href="heat-check/index.html">Start warming up</a></div>
+    </div>
+    <a href="heat-check/index.html"><img class="shot" src="img/heat-check.webp" width="1440" height="810" alt="Heat Check in thermal colours: a glowing target peeking out from behind a wall"></a>
+  </div>
+</section>
+
+<section class="band night">
   <div class="in app">
     <div>
       <h2 class="name"><svg viewBox="0 0 24 30" aria-hidden="true"><path fill="#ffe14a" fill-rule="evenodd" d="M12 0a12 12 0 0 1 12 12c0 7-7 13-12 18C7 25 0 19 0 12A12 12 0 0 1 12 0Zm0 6.800a5.200 5.200 0 1 0 0 10.400 5.200 5.200 0 0 0 0-10.400Z"/></svg>Hotdrop</h2>
@@ -53,18 +87,18 @@
 <section class="band bill">
   <div class="in">
     <div>
-      <h2>Here's your bill for Hotdrop</h2>
+      <h2>Here's your bill</h2>
       <p class="lead">No trial, no account, and nothing locked behind a paid version.</p>
     </div>
     <div class="paper">
       <b class="who">MONYs Apps</b>
       <dl>
-        <div><dt>Live ping</dt><dd>$0.00</dd></div>
-        <div><dt>Ping shown over your game</dt><dd>$0.00</dd></div>
-        <div><dt>Lag finder</dt><dd>$0.00</dd></div>
+        <div><dt>Live ping and lag finder</dt><dd>$0.00</dd></div>
         <div><dt>60+ Windows tweaks</dt><dd>$0.00</dd></div>
         <div><dt>Undo button</dt><dd>$0.00</dd></div>
-        <div><dt>Your settings next to the pros'</dt><dd>$0.00</dd></div>
+        <div><dt>Aim warm-ups</dt><dd>$0.00</dd></div>
+        <div><dt>TikToks from your clips</dt><dd>$0.00</dd></div>
+        <div><dt>Leaving the watermark off</dt><dd>$0.00</dd></div>
       </dl>
       <div class="total"><span>Total</span><span>$0.00</span></div>
     </div>
@@ -74,12 +108,12 @@
 <section class="band next">
   <div class="in">
     <h2>More apps are coming</h2>
-    <div class="blank"><strong>App no. 2</strong><p class="lead">Hotdrop is the first. When the next one is ready, you'll find it here.</p></div>
+    <div class="blank"><strong>App no. 4</strong><p class="lead">When the next one is ready, you'll find it here.</p></div>
   </div>
 </section>
 </main>
 
-<footer><div class="in"><b>MONYs Apps</b><a href="hotdrop.html">Hotdrop</a><a href="hotdrop.html#help">Help</a><p>Not made or endorsed by Epic Games. Fortnite is a trademark of Epic Games.</p></div></footer>
+<footer><div class="in"><b>MONYs Apps</b><a href="hotdrop.html">Hotdrop</a><a href="heat-check/index.html">Heat Check</a><a href="shortstack/index.html">Shortstack</a><a href="hotdrop.html#help">Hotdrop help</a><p>Not made or endorsed by Epic Games. Fortnite is a trademark of Epic Games.</p></div></footer>
 <script src="globe-data.js"></script>
 <script src="note.js"></script>
 </body>
