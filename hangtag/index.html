@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <title>Hangtag: find the cheapest place to buy any look</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Search one piece of clothing across 12 new and pre-owned stores, cheapest first, and see which one costs least with shipping.">
+<meta name="description" content="Search 31 fashion shops at once and see real prices, cheapest first. Save an item and see when its price drops.">
 <meta name="theme-color" content="#f5f5f7">
-<meta property="og:title" content="Hangtag"><meta property="og:description" content="Search one piece across 12 stores, cheapest first, and see which one costs least with shipping.">
+<meta property="og:title" content="Hangtag"><meta property="og:description" content="Search 31 fashion shops at once and see real prices, cheapest first.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#stores">Skip to stores</a>
+<a class="skip" href="#results">Skip to results</a>
 <nav aria-label="Main"><div class="in">
   <a class="brand" href="#top"><img src="icon.svg" width="24" height="24" alt="">Hangtag</a>
-  <a href="#stores">Compare</a><a href="#saved">Saved</a><a class="opt" href="#tips">Pay less</a>
+  <a href="#results">Results</a><a href="#saved">Saved</a><a class="opt" href="#tips">Pay less</a>
 </div></nav>
 
 <header id="top">
   <h1>Love it. Pay less for it.</h1>
-  <p class="sub">Search one piece across 12 stores, cheapest first.</p>
+  <p class="sub">One search. 31 fashion shops. Cheapest first.</p>
   <form id="search" role="search">
     <div class="bar">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/></svg>
@@ -29,7 +29,7 @@
       <button class="pill">Search</button>
     </div>
     <div class="opts">
-      <label>For <select id="who"><option value="">Anyone</option><option value="women's">Women</option><option value="men's">Men</option><option value="kids">Kids</option></select></label>
+      <label>For <select id="who"><option value="">Anyone</option><option value="women">Women</option><option value="men">Men</option><option value="kids">Kids</option></select></label>
       <label>Size <input id="size" maxlength="12" autocomplete="off" placeholder="Any"></label>
       <label>Budget <input id="max" inputmode="decimal" maxlength="9" autocomplete="off" placeholder="$ Any"></label>
     </div>
@@ -38,28 +38,24 @@
 </header>
 
 <main>
-<section id="stores">
+<section id="results">
   <div class="in">
+    <h2 id="title" tabindex="-1"></h2>
     <div class="head">
-      <div><h2 id="title" tabindex="-1"></h2><p class="lead">Open a store, then type in the best price you see. Hangtag adds the shipping and ranks them for you.</p></div>
-      <div class="seg" role="group" aria-label="Condition" id="cond"><button type="button" data-c="any">All</button><button type="button" data-c="new">New</button><button type="button" data-c="used">Pre-owned</button></div>
+      <p class="lead" id="status" role="status"></p>
+      <div class="tools"><label class="check"><input type="checkbox" id="sale"> On sale only</label><label>Sort <select id="sort"><option value="low">Cheapest first</option><option value="off">Biggest discount</option></select></label></div>
     </div>
     <p class="fine" id="paid" hidden></p>
-    <div class="cols">
-      <div id="list"></div>
-      <aside aria-labelledby="ranktitle"><div class="panel">
-        <h3 id="ranktitle">Cheapest for you</h3>
-        <div id="rank" aria-live="polite"></div>
-        <div class="acts"><button type="button" class="pill" id="save">Save this item</button><button type="button" class="text" id="clear" hidden>Clear prices</button></div>
-      </div></aside>
-    </div>
-    <p class="fine">Links ask each store for its lowest prices first. If one opens in a different order, choose “Price: low to high” there. US stores, prices in dollars.</p>
+    <div id="list"></div>
+    <div id="ad"></div>
+    <div class="others"><p>Not finding it? Big sites like these can’t show their prices here, but your search opens there already filled in.</p><div id="others"></div></div>
+    <p class="fine">Prices come straight from each shop when you search, in US dollars. Shipping and tax are extra, and the shop’s own page has the final price.</p>
   </div>
 </section>
 
 <section class="grey" id="saved">
   <div class="in">
-    <h2>Saved</h2>
+    <h2 tabindex="-1">Saved</h2>
     <div id="bag"></div>
   </div>
 </section>
@@ -69,7 +65,7 @@
     <h2>Three ways to pay less.</h2>
     <div class="tiles">
       <article class="wide">
-        <div><h3>Search the style number.</h3><p>It’s often printed on a small label inside. Shops rename the same piece, but the number usually stays the same, so you compare like with like.</p></div>
+        <div><h3>Search the style number.</h3><p>It’s often printed on a small label inside. Shops rename the same piece, but the number usually stays the same, so you find that exact piece.</p></div>
         <svg viewBox="0 0 260 250" role="img" aria-label="A garment label with the style number circled">
           <defs><linearGradient id="sat" x2="1" y2=".3"><stop stop-color="#fff"/><stop offset=".55" stop-color="#eceef2"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
           <path d="M0 0h260v46C180 58 80 58 0 46z" fill="#123f7a"/><path d="M0 38c80 12 180 12 260 0" fill="none" stroke="#8fbcf5" stroke-width="2" stroke-dasharray="7 5"/>
@@ -80,8 +76,8 @@
           <g fill="none" stroke="#1d1d1f" stroke-width="2" stroke-linejoin="round"><path d="M76 186l4 18h22l4-18c-5 5-10-3-15 1s-10 3-15-1z"/><path d="M130 184l13 20h-26z"/><rect x="156" y="185" width="20" height="20"/><circle cx="166" cy="195" r="7"/></g>
         </svg>
       </article>
-      <article class="blue"><h3>Count the shipping.</h3><p>A $30 top with $9 shipping costs more than a $36 one that ships free. Rank by the total.</p></article>
-      <article class="dark"><h3>Check pre-owned.</h3><p>Look for “new with tags”. Many sellers also take offers below the listed price.</p></article>
+      <article class="blue"><h3>Save it and wait.</h3><p>Tap the heart on anything you like. Hangtag checks its price again each time you come back.</p></article>
+      <article class="dark"><h3>Check the shipping.</h3><p>A $30 top with $9 shipping costs more than a $36 one that ships free. Look at the total before you pay.</p></article>
     </div>
   </div>
 </section>
@@ -89,10 +85,12 @@
 
 <footer><div class="in">
   <p id="earn"></p>
-  <p>Your searches, prices and saved items stay in this browser. A store sees your search only when you open it.</p>
-  <p>Hangtag is independent and isn’t run or endorsed by the stores it links to. Store names belong to their owners. Made by <a href="../index.html">MONYs Apps</a>.</p>
+  <details><summary>The 31 shops Hangtag searches</summary><p id="shops"></p></details>
+  <p>Your search goes to those shops so they can answer with prices. Hangtag keeps no copy, and saved items stay in this browser.</p>
+  <p>Hangtag is independent and isn’t run or endorsed by the shops it links to. Shop names belong to their owners. Made by <a href="../index.html">MONYs Apps</a>.</p>
 </div></footer>
 <script src="earn.js"></script>
+<script src="shops.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
