@@ -24,29 +24,33 @@ async function tmdb<T>(path: string, params: Record<string, string> = {}): Promi
   return response.json();
 }
 
-/** Errors are thrown rather than returned so that a failure is never cached. */
+/**
+ * Null when TMDB has no match or can't be reached. A failure is remembered only
+ * for about a minute, so pages pick up the extra details once TMDB is back.
+ */
 async function lookUp(title: string, year: number): Promise<TmdbDetails | null> {
   "use cache";
-  cacheLife("days");
-
-  const { results } = await tmdb<{ results: TmdbSearchResult[] }>("/search/movie", {
-    query: title,
-  });
-  const match = findMatch(results, title, year);
-  return match
-    ? tmdb<TmdbDetails>(`/movie/${match.id}`, { append_to_response: "credits" })
-    : null;
+  try {
+    const { results } = await tmdb<{ results: TmdbSearchResult[] }>("/search/movie", {
+      query: title,
+    });
+    const match = findMatch(results, title, year);
+    const details = match
+      ? await tmdb<TmdbDetails>(`/movie/${match.id}`, { append_to_response: "credits" })
+      : null;
+    cacheLife("days");
+    return details;
+  } catch (error) {
+    console.warn(`[luma] No TMDB details for ${title}: ${(error as Error).message}`);
+    cacheLife("minutes");
+    return null;
+  }
 }
 
 export const tmdbProvider: MetadataProvider = {
   id: "tmdb",
   async enrich(movie: Movie) {
-    try {
-      const details = await lookUp(movie.title, movie.year);
-      return details ? mergeTmdb(movie, details) : movie;
-    } catch (error) {
-      console.warn(`[luma] No TMDB metadata for ${movie.id}:`, error);
-      return movie;
-    }
+    const details = await lookUp(movie.title, movie.year);
+    return details ? mergeTmdb(movie, details) : movie;
   },
 };
