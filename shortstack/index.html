@@ -79,9 +79,10 @@ input[type=range] { width: 100%; accent-color: var(--berry); min-height: 36px; }
     </div>
   </section>
   <aside class="right"><div class="phone"><canvas id="preview" width="540" height="960"></canvas><div id="zone" hidden><i></i><i></i><i></i><b>Names, captions and buttons sit on the red parts. Based on YouTube's own guide for Shorts.</b></div><video id="watch" controls playsinline loop></video></div>
-    <div id="done" hidden><a class="btn jam" id="save">Save video</a><p id="about" style="font-size:15px"></p><button class="plain" id="redo">Change something</button></div><button class="btn jam" id="make"><span>Make my video</span><i id="bar"></i></button><p id="status" aria-live="polite"></p></aside>
+    <div id="done" hidden><a class="btn jam" id="save">Save video</a><p id="about" style="font-size:15px"></p><a class="plain" data-pay="tips" hidden>Saved you some time? Leave a tip</a><button class="plain" id="redo">Change something</button></div><button class="btn jam" id="make"><span>Make my video</span><i id="bar"></i></button><p id="status" aria-live="polite"></p></aside>
 </main>
 <script src="video.js"></script>
 <script src="app.js"></script>
+<script src="../money.js"></script>
 </body>
 </html>

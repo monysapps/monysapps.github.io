@@ -79,6 +79,12 @@ a { color: inherit; text-underline-offset: 4px; }
 .paper dd { margin: 0; white-space: nowrap; }
 .total { font-family: var(--wide); font-stretch: 120%; font-weight: 900; font-size: 32px; padding-top: 16px; }
 
+.tip { margin-top: 32px; } .tip .btn { margin-top: 18px; }
+
+/* paid clip edits */
+.edits { background: var(--white); } .edits .lead { margin: 22px 0 30px; }
+[data-pay][hidden] { display: none; }
+
 /* what comes next */
 .next { background: var(--blush); }
 .blank { margin-top: 36px; border: 3px dashed var(--rose); border-radius: 18px; padding: clamp(28px, 5vw, 64px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 40px; }
