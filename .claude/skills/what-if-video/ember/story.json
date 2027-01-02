@@ -1,0 +1,55 @@
+{
+  "title": "What If Only One Kid Could Come Home?",
+  "voice": "am_michael",
+  "lines": [
+    {"id": "two",      "mood": "hush",    "text": "There are only two of you left.", "after": 0.5},
+    {"id": "hammer",   "mood": "tense",   "text": "The girl across the ice has a hammer.", "after": 0.35},
+    {"id": "friend",   "mood": "sad",     "text": "She's also your best friend.", "after": 0.7},
+    {"id": "onlyone",  "mood": "cold",    "text": "And only one of you gets to go home.", "after": 1.1},
+
+    {"id": "nine",     "mood": "story",   "text": "Nine days ago, you had never held a weapon.", "after": 0.4},
+    {"id": "norrow",   "mood": "grave",   "text": "In the nation of Norrow, winter lasts ten months. And every year, only one town is given fire.", "after": 0.45},
+    {"id": "match",    "mood": "story",   "text": "So every year, every kid in your town takes a match from the box... and strikes it.", "after": 0.7},
+    {"id": "nobody",   "mood": "hopeful", "text": "Nobody's match lights.", "after": 0.8},
+    {"id": "yours",    "mood": "hush",    "text": "Then yours does.", "after": 1.0},
+    {"id": "wick",     "mood": "cold",    "text": "That makes you a Wick.", "after": 0.3},
+    {"id": "rule",     "mood": "grave",   "text": "Nine towns. Nine kids. The last one standing brings the fire home.", "after": 0.35},
+    {"id": "dark",     "mood": "cold",    "text": "The other eight towns go dark.", "after": 0.8},
+    {"id": "mother",   "mood": "sad",     "text": "Your mother doesn't cry. She just presses one last match into your hand.", "after": 0.4},
+    {"id": "notfight", "mood": "whisper", "text": "Not for the fight, she whispers. For when it's darkest.", "after": 1.0},
+
+    {"id": "city",     "mood": "awe",     "text": "They drop you in a drowned city, frozen up to the rooftops.", "after": 0.5},
+    {"id": "lantern",  "mood": "grave",   "text": "Every Wick gets a lantern. As long as you're alive, it burns.", "after": 0.5},
+    {"id": "bell",     "mood": "tense",   "text": "Then the bell rings.", "after": 1.2},
+    {"id": "run",      "mood": "urgent",  "text": "Everybody runs for the weapons! You run the other way!", "after": 0.8},
+    {"id": "sunset",   "mood": "grave",   "text": "By sunset, three lanterns are out.", "after": 0.9},
+    {"id": "prints",   "mood": "hush",    "text": "On the second night, somebody finds your footprints.", "after": 0.5},
+    {"id": "faster",   "mood": "urgent",  "text": "She's faster than you! And she has a hammer!", "after": 0.5},
+    {"id": "stop",     "mood": "tense",   "text": "So you stop running... right where the ice is thin.", "after": 1.9},
+    {"id": "leave",    "mood": "cold",    "text": "You're supposed to leave her there.", "after": 0.8},
+    {"id": "dont",     "mood": "warm",    "text": "You don't.", "after": 1.2},
+
+    {"id": "juno",     "mood": "warm",    "text": "Her name is Juno. She's from the town across the river from yours.", "after": 0.3},
+    {"id": "window",   "mood": "awe",     "text": "Your whole life, you could see her window from your window.", "after": 0.6},
+    {"id": "snores",   "mood": "playful", "text": "She snores. She hates fish. She says your hat looks like a muffin.", "after": 0.7},
+    {"id": "others",   "mood": "grave",   "text": "And one by one, the other lanterns go out.", "after": 0.9},
+
+    {"id": "climb",    "mood": "story",   "text": "On the eighth night, you climb the wall to see how far away home is.", "after": 0.5},
+    {"id": "high",     "mood": "awe",     "text": "And you see the High City. Every window glowing. Ten thousand fires.", "after": 1.0},
+    {"id": "lie",      "mood": "angry",   "text": "There was never a shortage.", "after": 1.1},
+
+    {"id": "back",     "mood": "tense",   "text": "So now there are two of you left. And the whole nation is watching.", "after": 0.5},
+    {"id": "finish",   "mood": "cold",    "text": "Finish it, says the Keeper.", "after": 0.9},
+    {"id": "drops",    "mood": "hush",    "text": "Juno lifts the hammer...", "after": 1.0},
+    {"id": "drops2",   "mood": "warm",    "text": "And lets it fall.", "after": 1.0},
+    {"id": "takes",    "mood": "angry",   "text": "So the Keeper takes your fire away.", "after": 1.2},
+    {"id": "darkest",  "mood": "whisper", "text": "And it's the darkest it has ever been.", "after": 1.0},
+    {"id": "pocket",   "mood": "hush",    "text": "You reach into your pocket.", "after": 2.9},
+    {"id": "light",    "mood": "hopeful", "text": "You light your lantern. Then you light hers.", "after": 0.5},
+    {"id": "smaller",  "mood": "awe",     "text": "And yours doesn't get any smaller.", "after": 1.0},
+    {"id": "secret",   "mood": "angry",   "text": "That is what they never wanted nine towns to find out!", "after": 0.5},
+    {"id": "give",     "mood": "hopeful", "text": "Fire is the only thing you can give away... and still have.", "after": 1.4},
+    {"id": "morning",  "mood": "excited", "text": "By morning, every window in Norrow is lit!", "after": 1.2},
+    {"id": "walking",  "mood": "grave",   "text": "And all nine towns... are walking to the High City.", "after": 5.6}
+  ]
+}

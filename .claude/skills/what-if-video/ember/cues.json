@@ -1,0 +1,24 @@
+{
+  "sfx": [
+    ["wind", "two.start", -0.2, 0.35], ["clang", "hammer.start", 0.6, 0.2], ["heart", "friend.start", 0.3, 0.45], ["heart", "onlyone.start", 0.2, 0.55], ["heart", "onlyone.start", 1.0, 0.6], ["boom", "onlyone.end", 0.1, 0.6],
+    ["whoosh", "nine.start", -0.4, 0.45], ["pop", "nine.start", -0.2, 0.4], ["crunch", "nine.start", 0.2, 0.35], ["wind", "norrow.start", 1.5, 0.5], ["ding", "norrow.end", -0.5, 0.4],
+    ["scrape", "match.end", -0.75, 0.6], ["scrape", "match.end", -0.55, 0.5], ["scrape", "match.end", -0.35, 0.6], ["puff", "nobody.end", 0.2, 0.3], ["strike", "yours.start", 0.05, 0.95], ["gasp", "yours.end", 0.3, 0.4], ["boom", "wick.start", -0.1, 0.6],
+    ["puff", "rule.end", -1.3, 0.35], ["puff", "rule.end", -0.9, 0.35], ["puff", "rule.end", -0.5, 0.35], ["puff", "dark.start", 0.35, 0.4], ["puff", "dark.start", 0.7, 0.4], ["puff", "dark.start", 1.05, 0.4],
+    ["wind", "city.start", -0.3, 0.5], ["boom", "city.start", -0.25, 0.5], ["fire", "lantern.start", 0.0, 0.5], ["toll", "bell.start", 0.55, 0.9], ["steps", "run.start", -0.1, 0.55], ["steps", "run.start", 1.3, 0.6],
+    ["puff", "sunset.start", 0.6, 0.55], ["puff", "sunset.start", 1.15, 0.55], ["puff", "sunset.start", 1.7, 0.55], ["toll", "sunset.start", 1.75, 0.3], ["crunch", "prints.start", -0.2, 0.6], ["steps", "faster.start", -0.1, 0.55], ["steps", "faster.start", 1.3, 0.55],
+    ["scrape", "stop.start", -0.1, 0.7], ["icecrack", "stop.end", -0.9, 0.5], ["icecrack", "stop.end", 0.35, 1.0], ["splash", "stop.end", 0.95, 1.0], ["heart", "leave.start", 0.1, 0.5], ["heart", "leave.start", 1.0, 0.55], ["splash", "dont.end", 0.3, 0.4],
+    ["fire", "juno.start", 0.0, 0.5], ["sparkle", "window.start", 0.6, 0.3], ["ding", "window.start", 1.75, 0.35], ["snore", "snores.start", 0.05, 0.4], ["pop", "snores.start", 1.0, 0.5], ["pop", "snores.end", -0.95, 0.5], ["giggle", "snores.end", -0.3, 0.35],
+    ["puff", "others.start", 0.5, 0.5], ["puff", "others.start", 1.1, 0.5], ["puff", "others.start", 1.7, 0.5], ["crunch", "climb.start", 0.2, 0.35], ["boom", "high.start", 0.3, 0.6], ["sparkle", "high.start", 0.35, 0.35], ["boom", "lie.start", 0.0, 0.6],
+    ["wind", "back.start", -0.2, 0.45], ["boom", "finish.start", -0.2, 0.5], ["heart", "drops.start", 0.1, 0.6], ["heart", "drops.start", 0.9, 0.7], ["heart", "drops.end", 0.3, 0.8], ["clang", "drops2.start", 0.32, 0.9],
+    ["clang", "takes.start", 0.62, 0.55], ["boom", "takes.start", 0.62, 0.9], ["puff", "takes.end", 0.1, 0.9], ["scrape", "pocket.end", 0.55, 0.7], ["scrape", "pocket.end", 1.0, 0.8], ["strike", "pocket.end", 1.2, 1.0], ["fire", "light.start", -0.3, 0.6], ["flare", "light.start", 0.75, 0.6], ["flare", "light.end", -0.55, 0.7],
+    ["gasp", "secret.start", 0.0, 0.4], ["flare", "secret.start", 1.3, 0.4], ["flare", "secret.start", 1.85, 0.4], ["flare", "secret.start", 2.4, 0.4], ["ding", "give.start", 0.1, 0.35], ["ding", "give.start", 0.75, 0.35], ["sparkle", "give.start", 1.9, 0.35], ["cheer", "morning.start", 0.9, 0.5], ["toll", "morning.start", 0.0, 0.35],
+    ["toll", "walking.start", 0.0, 0.45], ["toll", "walking.end", 1.2, 0.5], ["boom", "walking.end", 3.95, 1.0]
+  ],
+  "music": [
+    ["dread", "two.start", -0.3, "onlyone.end", 0.1, 0.6], ["sneaky", "nine.start", -0.2, "norrow.start", -0.1, 0.35], ["sad", "norrow.start", 0.0, "match.start", 0.0, 0.5], ["tense", "match.start", 0.0, "nobody.start", 0.0, 0.5], ["hearth", "nobody.start", 0.1, "nobody.end", 0.4, 0.3],
+    ["dread", "wick.start", 0.0, "dark.end", 0.5, 0.5], ["sad", "mother.start", -0.2, "notfight.end", 0.5, 0.65], ["tense", "city.start", 0.0, "bell.start", 0.2, 0.5], ["hunt", "run.start", -0.15, "run.end", 0.6, 0.75], ["sad", "sunset.start", -0.1, "sunset.end", 0.6, 0.4],
+    ["tense", "prints.start", 0.0, "prints.end", 0.4, 0.55], ["hunt", "faster.start", -0.15, "stop.end", -0.1, 0.8], ["tense", "leave.start", 0.0, "leave.end", 0.5, 0.35], ["hearth", "dont.start", 0.1, "snores.end", 0.5, 0.55], ["sad", "others.start", -0.1, "others.end", 0.6, 0.5],
+    ["tense", "climb.start", 0.2, "high.start", 0.2, 0.45], ["hope", "high.start", 0.35, "high.end", 0.6, 0.4], ["dread", "lie.start", 0.0, "lie.end", 0.8, 0.6], ["hunt", "back.start", 0.0, "finish.start", -0.2, 0.55], ["dread", "finish.start", 0.4, "drops.end", 0.9, 0.7],
+    ["sad", "drops2.start", 0.5, "drops2.end", 0.85, 0.4], ["hope", "light.start", -0.2, "morning.end", 0.9, 0.85], ["march", "walking.start", -0.2, "walking.end", 3.95, 0.9]
+  ]
+}

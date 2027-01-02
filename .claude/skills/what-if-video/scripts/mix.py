@@ -1,8 +1,8 @@
 """Synthesise music + sound effects (no samples, so nothing to license), duck under the voice, and mux.
-usage: mix.py OUTDIR cues.json DURATION   (needs OUTDIR/voice.wav, timing.json, picture.mp4) -> OUTDIR/final.mp4"""
+usage: mix.py OUTDIR cues.json   (needs OUTDIR/voice.wav, timing.json, picture.mp4) -> OUTDIR/final.mp4"""
 import json, subprocess, sys
 import numpy as np, soundfile as sf
-out, cues, dur = sys.argv[1], json.load(open(sys.argv[2])), float(sys.argv[3]); SR = 48000; R = np.random.default_rng(7); N = int(dur * SR)
+out, cues, dur = sys.argv[1], json.load(open(sys.argv[2])), float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', sys.argv[1] + '/picture.mp4'])); SR = 48000; R = np.random.default_rng(7); N = int(dur * SR)
 T = {l['id']: l for l in json.load(open(out + '/timing.json'))['lines']}; when = lambda k, d: T[k.split('.')[0]][k.split('.')[1]] + d
 t_ = lambda d: np.arange(int(d * SR)) / SR; sin = lambda f, t: np.sin(2 * np.pi * f * t); glide = lambda f: np.sin(2 * np.pi * np.cumsum(f) / SR)
 def band(x, lo, hi):
@@ -38,11 +38,25 @@ def sfx(n):
     if n == 'knock': t = t_(.3); return sin(165, t) * env(t, .001, .035) + .7 * sin(310, t) * env(t, .001, .02) + .6 * noise(.3, 200, 2500) * env(t, .0008, .012)
     if n == 'heart': return hits([(0, 1), (.2, .7)], .6, lambda: (lambda t: glide(70 * np.exp(-t * 7) + 38) * env(t, .008, .07))(t_(.35)))
     if n == 'latch': return hits([(0, .6), (.16, .5), (.5, 1)], .8, lambda: noise(.06, 900, 5200) * env(t_(.06), .001, .009) + .5 * sin(520, t_(.06)) * env(t_(.06), .001, .012))
+    if n == 'toll': t = t_(5); return sum(a * sin(196 * f, t) * np.exp(-t / d) for f, a, d in ((.5, .6, 2.2), (1, 1, 1.5), (1.19, .6, 1.1), (1.5, .45, .9), (2, .5, .7), (2.74, .3, .4), (3.8, .2, .2))) * np.clip(t / .002, 0, 1)
+    if n == 'strike': d = .75; t = t_(d); return noise(d, 1800, 8000) * (np.clip(t / .05, 0, 1) * (t < .2) * .6 + (t >= .2) * np.exp(-(t - .2) / .12)) + .5 * noise(d, 200, 900) * (t >= .2) * np.exp(-np.maximum(t - .2, 0) / .16)
+    if n == 'scrape': d = .22; return noise(d, 2000, 7000) * np.hanning(int(d * SR))
+    if n == 'flare': d = 1.1; t = t_(d); return noise(d, 120, 1400) * np.clip(t / .09, 0, 1) * np.exp(-t / .28)
+    if n == 'fire': d = 3; t = t_(d); return fades(noise(d, 100, 500) * .3 + hits([(R.random() * 2.8, R.random()) for _ in range(34)], d, lambda: noise(.02, 1500, 7000) * env(t_(.02), .0005, .004)), .4, .8)
+    if n == 'puff': d = .5; t = t_(d); return noise(d, 200, 1800) * env(t, .03, .09)
+    if n == 'icecrack': return hits([(0, .7), (.07, .4), (.16, .8), (.42, 1), (.47, .6), (.55, .7)], 1.1, lambda: noise(.12, 700, 7000) * env(t_(.12), .0006, .014) + .7 * sin(190, t_(.12)) * env(t_(.12), .001, .03))
+    if n == 'clang': t = t_(1.4); return sum(a * sin(f, t) * np.exp(-t / d) for f, a, d in ((523, 1, .35), (1247, .7, .25), (2210, .5, .14), (3390, .3, .08))) + .8 * noise(1.4, 80, 1800) * env(t, .001, .05)
+    if n == 'steps': return hits([(i * .165, .7 + .3 * R.random()) for i in range(9)], 1.6, lambda: noise(.11, 350, 3000) * env(t_(.11), .012, .03))
+    if n == 'crunch': return hits([(i * .55, 1) for i in range(4)], 2.3, lambda: noise(.2, 300, 2600) * env(t_(.2), .03, .05))
+    if n == 'snore': d = 1.1; t = t_(d); return fades(band(np.sign(glide(np.full_like(t, 62.) + 14 * t)) + noise(d, 100, 900), 90, 750) * np.sin(np.pi * t / d), .1, .2)
+    if n == 'gasp': d = .5; t = t_(d); return (noise(d, 900, 3800) + .6 * noise(d, 2400, 5200)) * np.sin(np.pi * np.clip(t / d, 0, 1) ** .6)
+    if n == 'cheer': d = 2.6; t = t_(d); return fades(sum(band(sum(glide(f0 * (1 + .05 * np.sin(t * (4 + j)) + .1 * np.sin(np.pi * t / d)) * k) / k for k in range(1, 7)), 500, 2400) * np.clip((t - j * .05) / .3, 0, 1) for j, f0 in enumerate((262, 330, 392, 294, 440, 349, 523))) / 7 + .25 * noise(d, 700, 3000), .25, 1.1)
     raise KeyError(n)
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 def pluck(m, d=.5): t = t_(d); return sum(sin(hz(m) * k, t) * np.exp(-t * (6 + 3.5 * k)) / k ** 1.1 for k in range(1, 7)) * np.clip(t / .003, 0, 1)
 def keys(m, d=2.4): t = t_(d); return fades(sum(sin(hz(m) * k * (1 + .0004 * k * k), t) * np.exp(-t * (1 + .8 * k)) / k ** 1.5 for k in range(1, 6)) * np.clip(t / .006, 0, 1), .002, .3)
 def pad(m, d): t = t_(d); return fades(sum(sin(hz(m) * (1 + c), t + c) + .35 * sin(hz(m) * 2 * (1 + c), t) for c in (-.004, 0, .0035)) / 3, min(.6, d / 3), min(.8, d / 3))
+LONG = ('sad', 'party', 'hearth', 'hope', 'march')
 def music(n, d):
     y = np.zeros((int(d * SR) + SR * 4)); put = lambda s, w, v: y.__setitem__(slice(k := int(s * SR), k + len(w)), y[k:k + len(w)] + v * w) if 0 <= s < d else None
     if n == 'sneaky':
@@ -68,7 +82,31 @@ def music(n, d):
     if n in ('tense', 'dread'):
         t = t_(d); up = t / d; [put(0, fades(pad(m, d) * (.35 + .65 * up), .2, .1), .32) for m in ((33, 45, 46, 52) if n == 'dread' else (45, 46, 52))]
         if n == 'dread': put(0, fades(noise(d, 500, 3200) * up ** 3, .3, .02), .35); put(0, fades(glide(180 + 520 * up ** 2.2) * up ** 2, .3, .02), .14)
-    y = y[: int((d + (1.2 if n in ('sad', 'party') else .02)) * SR)]; k = min(len(y), int((1.1 if n in ('sad', 'party') else .05) * SR)); y[-k:] *= np.linspace(1, 0, k) ** 1.5; return y
+    if n == 'hunt':
+        b = 60 / 138 / 2
+        for i in range(int(d / b) + 1):
+            up = i * b / d; put(i * b, pluck([33, 33, 45, 33, 34, 33, 46, 33][i % 8], .35), .55 + .3 * up)
+            if i % 4 == 0: put(i * b, (lambda t: glide(95 * np.exp(-t * 14) + 40) * env(t, .003, .12))(t_(.4)), .9)
+            if i % 4 == 3: put(i * b, noise(.05, 2500, 8000) * env(t_(.05), .001, .012), .2)
+        put(0, pad(57, d), .09); put(0, pad(58, d), .07)
+    if n == 'hearth':
+        b = .36; C = [(48, 55, 64, 67), (45, 52, 60, 64), (41, 53, 60, 65), (43, 50, 59, 62)]
+        for i in range(int(d / b) + 1): c = C[i // 8 % 4]; put(i * b, pluck(c[[0, 2, 3, 2, 1, 2, 3, 2][i % 8]] + 12, 1.1), .45); i % 8 == 0 and [put(i * b, pad(m, 3.2), .1) for m in c]
+        for i, m in enumerate((79, 76, 77, 74, 76, 72, 74, 79)): put(i * 4 * b + 2 * b, pluck(m, 1.3), .3)
+    if n == 'hope':                                                # starts as one note and keeps adding people
+        b = .5; C = [(41, 53, 57, 60), (48, 52, 55, 60), (43, 50, 55, 59), (45, 52, 57, 60)]; seg = 4 * b
+        for i in range(int(d / seg) + 1):
+            c = C[i % 4]; up = min(1, i * seg / d); [put(i * seg, pad(m + 12, seg * 1.4), .08 + .13 * up) for m in c[1:]]; put(i * seg, pad(c[0], seg * 1.3), .1 + .2 * up)
+            for j in range(8): put(i * seg + j * b / 2, keys(c[[0, 1, 2, 3, 2, 3, 1, 2][j]] + 12, 1.6), .16 + .2 * up)
+            if up > .3: put(i * seg, keys([72, 76, 79, 81][i % 4], 2.4), .35); put(i * seg + b * 2, keys([69, 79, 83, 84][i % 4], 2), .3)
+            if up > .5: [put(i * seg + q * b, (lambda t: glide(85 * np.exp(-t * 9) + 45) * env(t, .004, .16))(t_(.6)), .5 * up) for q in (0, 2, 3)]
+    if n == 'march':
+        b = 60 / 92 / 2
+        for i in range(int(d / b) + 1):
+            if i % 8 in (0, 3, 4, 6): put(i * b, (lambda t: glide(90 * np.exp(-t * 8) + 44) * env(t, .003, .2) + .25 * noise(.7, 60, 900) * env(t, .002, .04))(t_(.7)), 1 if i % 8 == 0 else .6)
+            if i % 2 == 0 or i % 8 == 7: put(i * b, noise(.09, 900, 6000) * env(t_(.09), .001, .022), .16)
+        for i in range(int(d / (8 * b)) + 1): [put(i * 8 * b, pad(m, 8 * b * 1.15), .17) for m in [(33, 45, 52, 57, 60), (41, 53, 57, 60, 65)][i % 2]]
+    y = y[: int((d + (1.2 if n in LONG else .02)) * SR)]; k = min(len(y), int((1.1 if n in LONG else .05) * SR)); y[-k:] *= np.linspace(1, 0, k) ** 1.5; return y
 bus = {'sfx': np.zeros(N), 'mus': np.zeros(N)}
 def lay(b, s, w, v):
     k = max(0, int(s * SR)); w = w[: N - k]; bus[b][k:k + len(w)] += w * v

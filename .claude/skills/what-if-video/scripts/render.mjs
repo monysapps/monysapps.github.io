@@ -1,4 +1,4 @@
-// stills: node render.mjs STORY.js TIMING.json OUTDIR --three DIR --stills [name,name | t,t]   (one frame per shot, for review)
+// stills: node render.mjs STORY.js TIMING.json OUTDIR --three DIR --stills [name,name | t,t] [--frac .72]   (one frame per shot, that far through it; use .02 for first frames)
 // video:  node render.mjs STORY.js TIMING.json OUTDIR --three DIR [--fps 24] [--jobs 4] [--size 1920x1080]   -> OUTDIR/picture.mp4
 import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import { spawn } from 'child_process'; import { fileURLToPath } from 'url';
 const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = createRequire('/opt/node22/lib/node_modules/')('playwright'); }
@@ -10,8 +10,9 @@ await new Promise(k => srv.listen(0, '127.0.0.1', k)); const url = `http://127.0
 const open = async () => { const b = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 960, height: 540 } }); p.on('console', m => m.type() === 'error' && console.error('page:', m.text().slice(0, 400))); await p.goto(url); await p.waitForFunction('window.ready||window.err', null, { timeout: 90000 }); const e = await p.evaluate('window.err'); if (e) { console.error(e); process.exit(1); } return [b, p]; };
 const grab = (p, t) => p.evaluate(t => window.shot(t), t).then(([n, d]) => [n, Buffer.from(d.split(',')[1], 'base64')]), t0 = Date.now();
 if (opt('stills')) {
-  const workers = await Promise.all(Array.from({ length: jobs }, open)), info = await workers[0][1].evaluate('window.info'), w = opt('stills'), want = w === true ? null : w.split(',');
-  const times = want && want.every(x => !isNaN(x)) ? want.map(Number) : info.shots.map(([n, a], i) => [n, a + ((info.shots[i + 1]?.[1] ?? info.duration) - a) * .72]).filter(([n]) => !want || want.includes(n)).map(x => x[1]);
+  const workers = await Promise.all(Array.from({ length: jobs }, open)), info = await workers[0][1].evaluate('window.info'), w = opt('stills'), want = w === true ? null : w.split(','), frac = +opt('frac', .72);
+  info.shots.forEach(([n, a], i) => { const z = info.shots[i + 1]?.[1] ?? info.duration; if (z - a < .5 && a < info.duration) console.log(`short or out of order: ${n} ${a.toFixed(2)} lasts ${(z - a).toFixed(2)}s`); });
+  const times = want && want.every(x => !isNaN(x)) ? want.map(Number) : info.shots.map(([n, a], i) => [n, a + ((info.shots[i + 1]?.[1] ?? info.duration) - a) * frac]).filter(([n]) => !want || want.includes(n)).map(x => x[1]);
   let i = 0; await Promise.all(workers.map(async ([b, p]) => { while (i < times.length) { const t = times[i++], [n, d] = await grab(p, t); fs.writeFileSync(path.join(out, `${t.toFixed(2).padStart(6, '0')}_${n}.jpg`), d); } await b.close(); })); console.log(times.length, 'stills', ((Date.now() - t0) / 1000).toFixed(1) + 's', 'film', info.duration);
 } else {
   const parts = Array.from({ length: jobs }, async (_, j) => { const [b, p] = await open(), { duration } = await p.evaluate('window.info'), N = Math.round(duration * fps), a = Math.round(N * j / jobs), z = Math.round(N * (j + 1) / jobs), f = path.join(out, `part${j}.mp4`);

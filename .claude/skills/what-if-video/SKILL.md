@@ -32,15 +32,28 @@ Read from public channel pages, chapter lists, descriptions, thumbnails and thre
 **Voice.** Second person, present tense, short sentences. Use exact numbers and objects (94 percent, eleven seconds, a burger). Plant an object early and pay it off. End the description with a question for the comments.
 
 ## Make one
-`K` = this folder. Needs node + Playwright Chromium, ffmpeg, `npm i three`, `pip install kokoro-onnx soundfile numpy`, and the Kokoro model and voice `.bin` files (Apache-2.0; also bundled inside the npm package `expo-kokoro` under `build/`: unpack it with `npm pack`, do not install it).
+`K` = this folder. Needs node + Playwright Chromium, ffmpeg, `npm i three`, `pip install kokoro-onnx soundfile numpy praat-parselmouth`, and the Kokoro model and voice `.bin` files (Apache-2.0; also bundled inside the npm package `expo-kokoro` under `build/`: unpack it with `npm pack`, do not install it).
 
-1. **Script**: `story.json`, one entry per beat; `after` is the silence that follows. About 150 words a minute: 130 words = 1 min, 3000 words = 20 min.
-2. **Voice**: `python K/scripts/tts.py story.json OUT --model kokoro-quantized.onnx --voices DIR` writes `voice.wav`, `timing.json`, `captions.srt`.
-3. **Scenes**: `story.js` exports `film(timing)`, returning `sets`, `shots`, `duration`. Time shots from line ids (`A('dog', -.4)`), never typed-in seconds, so a changed script re-times itself. Put the file inside this folder; the renderer only serves files from here. Copy `example/story.js`.
-4. **Review stills**: `node K/scripts/render.mjs story.js OUT/timing.json STILLS --three node_modules/three --stills` gives one frame per shot in seconds. Then pass times (`--stills 0.05,9.6`) for the FIRST frame and mid-move frames. Look at them all before rendering.
-5. **Picture**: same command without `--stills`, into OUT. About 2 min of work per minute of film at 1080p on 4 cores.
-6. **Sound**: `cues.json` ties effects and music moods to line ids; `python K/scripts/mix.py OUT cues.json DURATION` writes `final.mp4` at -14 LUFS.
-7. **Thumbnail**: a shot placed after the end (`at: 99`), rendered with `--stills 100`.
+1. **Script**: `story.json`, one entry per beat; `after` is the silence that follows, `mood` is how the line is acted. About 150 words a minute: 130 words = 1 min, 3000 words = 20 min.
+2. **Voice**: `python K/scripts/tts.py story.json OUT --model kokoro-quantized.onnx --voices DIR` writes `voice.wav`, `timing.json`, `captions.srt`. See Acting below; `--flat` turns acting off.
+3. **Scenes**: `story.js` exports `film(timing)`, returning `sets`, `shots`, `duration`. Time shots from line ids (`A('dog', -.4)`), never typed-in seconds, so a changed script re-times itself. Put the file inside this folder; the renderer only serves files from here. Copy `example/story.js` (comedy, 54 s) or `ember/story.js` (survival drama, 2 min 40 s).
+4. **Review stills**: `node K/scripts/render.mjs story.js OUT/timing.json STILLS --three node_modules/three --stills` gives one frame per shot in seconds. Repeat with `--frac .02` (first frames) and `--frac .4` (mid-move). Look at them all before rendering. It also prints any shot under half a second.
+5. **Picture**: same command without `--stills`, into OUT. About 3-4 min of work per minute of film at 1080p on 4 cores. Run nothing heavy beside it.
+6. **Sound**: `cues.json` ties effects and music moods to line ids; `python K/scripts/mix.py OUT cues.json` writes `final.mp4` at -14 LUFS.
+7. **Thumbnail**: a shot placed after the end (`at: 999`), rendered with `--stills 1000`.
+
+## Acting (emotion in the voice)
+The narrator stays `am_michael`; each mood keeps his timbre, borrows another speaker's rhythm, then reshapes melody, pace, breath, grit and loudness.
+- Moods: story, warm, playful, excited, tense, urgent, grave, cold, sad, hush, whisper, awe, angry, hopeful. Any setting can be overridden on one line (`"mood": "sad", "speed": 0.9`).
+- Change mood when the situation changes, not on every line. Contrast is what reads as emotion: a hush after an urgent line beats two loud ones.
+- Whisper and hush cost clarity. Keep those lines short, with plain words.
+- Nobody can hear the result from here: check numbers (pitch range, pace, speech recognition against `--flat`), then ask the person to listen.
+
+## Props and people in the engine
+`Character` takes `coat, fur, scarf, skirt, stache, hatC` and the styles `braids`, `tophat`. Also `run(t)` and `walk(t)` poses, `Flame`, `Lantern`, `Match`, `glow`. Push a held prop into `character.up` to keep it hanging straight down.
+
+## Borrowing a genre without copying
+Keep the genre's engine (chosen by lot, last one standing, a friend you must fight). Replace everything recognisable: names, world, selection ritual, weapons, hero's reason for going, villain, ending. In `ember/`, the prize is fire, the lot is a match that lights, lives are lanterns, and the twist is that a flame can be shared. Keep deaths off screen: a lantern goes out and a bell tolls.
 
 ## Directing rules that worked
 - Change shot every 1.5-3 s; hold longer only for dread or grief. Push the camera slowly in every shot.
@@ -55,6 +68,8 @@ Read from public channel pages, chapter lists, descriptions, thumbnails and thre
 - A foreground head can swallow the camera at the start of a push-in. Always check t=0.05.
 - Blending two poses: `mix()` fills missing values from the resting pose, so leave values out rather than writing zeros.
 - Sun from behind leaves hat-brim faces dark; lights sit front-left or front-right.
+- Cast lists: never reuse a face from a group that dies in a later crowd. Give each group its own palette.
+- Give an object shown for its meaning (the relit match) at least 0.8 s, by adding silence with `after`.
 - On-screen text goes bottom-left, clear of blackboards and faces.
 
 ## Before publishing
