@@ -33,7 +33,21 @@
   const earning = Object.values(EARN).some(Boolean);
   const notice = "Hangtag may earn a commission when you buy through these links. You pay the same price, and it never changes the ranking." + (EARN.amazonTag ? " As an Amazon Associate I earn from qualifying purchases." : "");
   $("paid").hidden = !earning; $("paid").textContent = earning ? notice : "";
-  $("earn").textContent = earning ? notice : "No ads on this page. Hangtag doesn’t earn anything from these links.";
+  const sponsors = SPONSORS.filter(s => s.brand && /^https:\/\//.test(s.url || ""));
+  $("earn").textContent = [earning && notice, sponsors.length && "Brands pay for the spot marked Sponsored. It isn’t part of the price ranking, and they aren’t sent your search."].filter(Boolean).join(" ") || "No ads on this page. Hangtag doesn’t earn anything from these links.";
+
+  // One sponsor at most. Those that match the search go first, and equal ones take turns by day.
+  const HIDE = "hangtag-hide", MONTH = 30 * 864e5;
+  let hidden = false;
+  try { hidden = Date.now() - localStorage.getItem(HIDE) < MONTH; } catch {}
+  const sponsor = q => {
+    if (hidden) return "";
+    const has = w => ` ${q.toLowerCase()} `.includes(` ${w.toLowerCase()} `);
+    const match = sponsors.filter(s => s.words?.some(has)), pool = match.length ? match : sponsors.filter(s => !s.words?.length);
+    if (!pool.length) return "";
+    const s = pool[Math.floor(Date.now() / 864e5) % pool.length];
+    return `<div class="ad" role="complementary" aria-label="Sponsored"><div><small>Sponsored</small><b>${esc(s.brand)}</b><p>${esc(s.line || "")}</p></div><button type="button" class="text" id="hidead" aria-label="Hide sponsor for 30 days">Hide</button><a class="pill" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer sponsored" aria-label="Visit ${esc(s.brand)}, sponsor, in a new tab">Visit</a></div>`;
+  };
 
   // The clothes rail. Each piece is drawn on a 200 by 300 card, with the rail at the top.
   const hook = '<path d="M100 50V36c0-7 12-7 12-19a12 12 0 0 0-24-1" fill="none" stroke="#8a8a90" stroke-width="3.500" stroke-linecap="round"/>';
@@ -85,7 +99,7 @@
       return `<li><div><span><b>${s.name}</b><small>${s.note}</small></span></div>${field("p", "price", "Price")}${field("s", "shipping", "Ship")}<a class="pill go" href="${esc(url)}" target="_blank" rel="noopener${paid ? " sponsored" : ""}" aria-label="Open ${s.name} in a new tab">Open</a></li>`;
     };
     const group = (name, list) => list.length ? `<h3>${name}</h3><ul>${list.map(row).join("")}</ul>` : "";
-    $("list").innerHTML = group("New", shown().filter(s => !s.used)) + group("Pre-owned", shown().filter(s => s.used));
+    $("list").innerHTML = group("New", shown().filter(s => !s.used)) + group("Pre-owned", shown().filter(s => s.used)) + sponsor(now.q);
   }
 
   function drawRank() {
@@ -132,6 +146,11 @@
     it.prices[s] = { ...it.prices[s], [k]: v };
     e.target.setAttribute("aria-invalid", v.trim() !== "" && num(v) == null);
     store(it); drawRank(); if (it.saved) drawBag();
+  });
+  $("list").addEventListener("click", e => {
+    if (e.target.id !== "hidead") return;
+    hidden = true; try { localStorage.setItem(HIDE, Date.now()); } catch {}
+    e.target.parentElement.remove(); $("title").focus({ preventScroll: true });
   });
   $("save").addEventListener("click", () => { const it = item(); it.saved = !it.saved; store(it); drawRank(); drawBag(); });
   $("clear").addEventListener("click", () => { const it = item(); it.prices = {}; store(it); drawList(); drawRank(); drawBag(); $("save").focus(); });

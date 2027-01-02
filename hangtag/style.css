@@ -59,6 +59,7 @@ ul{list-style:none;margin:0;padding:0}
 .money input:focus{outline:3px solid var(--blue);outline-offset:-1px}
 .money input[aria-invalid=true]{border-color:#d70015}
 #list .pill{background:#e8f2fd;color:#0058b0;padding:0 18px}#list .pill:hover{background:#d6e8fb}
+.ad{display:flex;align-items:center;gap:8px;margin-top:28px;padding:18px 20px;border-radius:20px;background:var(--grey)}.ad>div{flex:1;overflow-wrap:anywhere}.ad p{font-size:15px;color:var(--soft)}
 
 .panel{position:sticky;top:76px;background:var(--grey);border-radius:28px;padding:28px}
 #rank{margin-top:10px}#rank p{color:var(--soft)}
@@ -90,6 +91,7 @@ footer{background:var(--grey);padding:28px 22px 40px;color:var(--soft);font-size
   .seg{width:100%}.seg button{flex:1;padding:0 8px}
   #list li{grid-template-columns:1fr 1fr;padding:16px 0}#list li>div{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px}
   #list li .go{grid-column:2;grid-row:1}#list li>div{grid-column:1}
+  .ad{flex-wrap:wrap}.ad>div{flex-basis:100%}.ad .text{order:1}
   .tiles{grid-template-columns:minmax(0,1fr)}.tiles article{padding:28px}.tiles .wide{grid-template-columns:minmax(0,1fr);padding:0 28px;gap:0}.wide svg{order:-1}.wide div{padding:24px 0 28px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rack svg{transition:none}.rack button:hover svg{transform:none}}
