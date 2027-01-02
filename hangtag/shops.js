@@ -45,8 +45,20 @@ const Finder = (() => {
     jean: "denim", denim: "jean", sweater: "jumper knit pullover cardigan", jumper: "sweater pullover", pant: "trouser chino", trouser: "pant", top: "tee blouse cami tank shirt bodysuit",
     coat: "trench parka overcoat", hoodie: "hoody hooded", legging: "tight", gray: "grey", grey: "gray", swimsuit: "bikini swim swimwear", earring: "hoop stud", tan: "camel", camel: "tan",
   };
-  const stem = w => /(ss|sh|ch|x|z)es$/.test(w) ? w.slice(0, -2) : w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w;
+  // Nicknames people type, spelled the way shops write them.
+  const NICK = { af1: "air force 1", af1s: "air force 1", "air force ones": "air force 1", "air force one": "air force 1", airforce: "air force", airforces: "air force 1", "air forces": "air force 1", aj1: "air jordan 1", aj1s: "air jordan 1", aj3: "air jordan 3", aj4: "air jordan 4", aj11: "air jordan 11", airmax: "air max", nb: "new balance", tnf: "the north face", northface: "north face", jeanjacket: "jean jacket", jordans: "air jordan", timbs: "timberland", yeezys: "yeezy", docs: "dr martens", cardi: "cardigan", sweats: "sweatpants", lbd: "little black dress" };
+  const NICKS = new RegExp(`\\b(${Object.keys(NICK).sort((a, b) => b.length - a.length).join("|")})\\b`, "gi");
+  const stem = w => /^\d+s$/.test(w) ? w.slice(0, -1) : /(ss|sh|ch|x|z)es$/.test(w) ? w.slice(0, -2) : w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w;
   const words = s => String(s ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’`]s\b/g, "s").replace(/\bt[\s-]?shirts?\b/g, "tee").split(/[^a-z0-9.]+/).map(w => stem(w.replace(/^\.+|\.+$/g, ""))).filter(Boolean);
+  // True when two longer words differ by one letter or one swap, like "addidas" and "adidas".
+  const typo = (a, b) => {
+    if (a.length < 4 || b.length < 4 || a[0] !== b[0] || Math.abs(a.length - b.length) > 1 || /\d/.test(a + b)) return false;
+    let i = 0, j = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    while (j < Math.min(a.length, b.length) - i && a.at(-1 - j) === b.at(-1 - j)) j++;
+    const x = a.slice(i, a.length - j), y = b.slice(i, b.length - j);
+    return Math.max(x.length, y.length) <= 1 || x.length === 2 && x === y[1] + y[0];
+  };
   const hit = (w, set) => set.has(w) || (ALSO[w] || "").split(" ").some(a => a && set.has(a));
 
   const SKIP = new Set(words("a an the for with and in of to cheap cheapest best sale buy under size"));
@@ -59,6 +71,7 @@ const Finder = (() => {
     let q = search.q, want = search.size, who = search.who;
     q = q.replace(/\bsize\s+(\S+)/i, (_, s) => { want ||= s; return " "; });
     if (!who) who = KIDS.test(q) ? "kids" : WOMEN.test(q) ? "women" : MEN.test(q) ? "men" : "";
+    q = q.replace(NICKS, w => NICK[w.toLowerCase()]).replace(/\b(\d+)['’]?s\b/gi, "$1");
     q = q.replace(/\b(wo)?men['’]?s?\b|\bkids?['’]?\b/gi, " ").replace(/\s+/g, " ").trim() || search.q;
     return { q, who, size: want ? size(want) : "", max: search.max, words: words(q).filter(w => !SKIP.has(w)) };
   }
@@ -66,7 +79,7 @@ const Finder = (() => {
   const shout = t => /[a-z]/.test(t) ? t : t.toLowerCase().replace(/(^|[\s/("-])([a-z])/g, (_, a, b) => a + b.toUpperCase());
 
   // One product from a shop, as the cheapest version of it that fits the search. Null when it doesn't fit.
-  function fit(shop, p, want) {
+  function fit(shop, p, want, rank) {
     if (!p?.variants) return null;
     const label = [p.title, p.productType, p.handle.replace(/-/g, " ")].join(" ");
     const all = p.variants.nodes, kid = KIDS.test(label) || all.length > 0 && all.every(v => v.selectedOptions.some(o => /^\d+(\.\d)?\s?[cy]$/i.test(o.value)));
@@ -80,15 +93,20 @@ const Finder = (() => {
       const price = +v.price.amount;
       if (!v.availableForSale || v.price.currencyCode !== "USD" || !(price > 0) || want.max && price > want.max) continue;
       if (want.size && !v.selectedOptions.some(o => size(o.value) === want.size || o.value.split(/[\/|,]/).some(x => size(x.trim()) === want.size))) continue;
-      const own = new Set(words(v.selectedOptions.map(o => o.value).concat(v.sku, v.barcode).join(" "))), off = missing.filter(x => !hit(x, own));
-      if (!best || off.length < best.off.length || off.length === best.off.length && price < best.price) best = { v, price, off };
+      const own = new Set(words(v.selectedOptions.map(o => o.value).concat(v.sku, v.barcode).join(" ")));
+      // The 4 in "jordan 4" is part of the name, so a size 4 must not count for it.
+      const off = missing.filter(x => /^\d{1,2}(\.\d)?$/.test(x) || !hit(x, own));
+      if (!best || off.length < best.off.length || off.length === best.off.length && price < best.price) best = { v, price, off, own };
     }
     if (!best) return null;
-    // A close match may miss one word, but never the last one, which is nearly always the kind of item.
-    if (best.off.length > 1 || best.off.length && (want.words.length < 2 || best.off[0] === want.words.at(-1))) return null;
+    // 0 has every word. 1 is close: a likely typo, or one word missing that isn't the last, which is nearly always the kind of item.
+    // 2 has at least half the words, and only shows when nothing better turns up.
+    const near = [...base, ...best.own], off = best.off.filter(x => !near.some(y => typo(x, y)));
+    const tier = !best.off.length ? 0 : !off.length || off.length === 1 && want.words.length > 1 && off[0] !== want.words.at(-1) ? 1 : 2;
+    if (tier === 2 && off.length > want.words.length / 2) return null;
     const was = +best.v.compareAtPrice?.amount || 0, n = best.v.id.split("/").pop().split("?")[0];
     return {
-      key: shop.host + "/" + n, host: shop.host, shop: shop.name, variant: best.v.id, title: shout(p.title.trim()), exact: !best.off.length, price: best.price, was: was > best.price ? was : 0,
+      key: shop.host + "/" + n, host: shop.host, shop: shop.name, variant: best.v.id, title: shout(p.title.trim()), tier, rank, price: best.price, was: was > best.price ? was : 0,
       img: /^https:\/\//.test(p.featuredImage?.url || "") ? p.featuredImage.url : "", url: `https://${shop.host}/products/${encodeURIComponent(p.handle)}?variant=${n}`,
       wide: p.featuredImage?.width > p.featuredImage?.height * .9, codes: all.map(v => v.barcode).filter(c => /^\d{11,14}$/.test(c || "")), id: p.id,
     };
@@ -105,7 +123,9 @@ const Finder = (() => {
   async function search(shop, want, signal) {
     const d = await ask(shop.host, SEARCH, { q: want.q, f: want.max ? [{ price: { max: want.max } }] : [] }, signal);
     const seen = new Map();
-    for (const p of [...(d.near?.nodes || []), ...(d.low?.nodes || [])]) if (p?.id && !seen.has(p.id)) seen.set(p.id, fit(shop, p, want));
+    // rank is the shop's own order, best match first. The low list is only sorted by price, so it ranks last.
+    const add = (list, at) => (list || []).forEach((p, i) => { if (p?.id && !seen.has(p.id)) seen.set(p.id, fit(shop, p, want, at ?? i)); });
+    add(d.near?.nodes); add(d.low?.nodes, 99);
     return [...seen.values()].filter(Boolean);
   }
 
