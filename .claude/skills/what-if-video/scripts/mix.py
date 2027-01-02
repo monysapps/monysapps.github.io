@@ -113,7 +113,8 @@ def lay(b, s, w, v):
 for n, k, d, v in cues['sfx']: w = sfx(n); lay('sfx', when(k, d), w / np.abs(w).max(), v)
 for n, k, d, k2, d2, v in cues['music']: a = when(k, d); w = music(n, when(k2, d2) - a); lay('mus', a, w / np.abs(w).max(), v)
 v, sr = sf.read(out + '/voice.wav'); v = np.interp(np.arange(int(len(v) * SR / sr)) * sr / SR, np.arange(len(v)), v); voice = np.zeros(N); voice[: min(N, len(v))] = v[:N]
-n = int(.12 * SR); e = np.convolve(np.abs(voice), np.ones(n) / n, 'same'); duck = 1 - .62 * np.clip(e / .05, 0, 1); duck = np.convolve(duck, np.ones(n * 2) / (n * 2), 'same')
+def smooth(x, n): c = np.cumsum(np.pad(x, (n // 2 + 1, n - n // 2 - 1))); c = np.append(c, c[-1:]); return (c[n:n + len(x)] - c[:len(x)]) / n   # running mean; np.convolve took minutes here
+n = int(.12 * SR); e = smooth(np.abs(voice), n); duck = 1 - .62 * np.clip(e / .05, 0, 1); duck = smooth(duck, n * 2)
 def room(x, d=1.1):                          # cheap stereo reverb
     L = len(x) + int(d * SR); X = np.fft.rfft(x, L); o = []
     for _ in range(2): i = band(R.standard_normal(int(d * SR)), 250, 5000) * np.exp(-t_(d) / (d / 5)); o.append(np.fft.irfft(X * np.fft.rfft(i / np.sqrt((i ** 2).sum()), L), L)[: len(x)])
