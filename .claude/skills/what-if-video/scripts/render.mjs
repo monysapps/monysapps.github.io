@@ -1,0 +1,23 @@
+// stills: node render.mjs STORY.js TIMING.json OUTDIR --three DIR --stills [name,name | t,t]   (one frame per shot, for review)
+// video:  node render.mjs STORY.js TIMING.json OUTDIR --three DIR [--fps 24] [--jobs 4] [--size 1920x1080]   -> OUTDIR/picture.mp4
+import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import { spawn } from 'child_process'; import { fileURLToPath } from 'url';
+const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = createRequire('/opt/node22/lib/node_modules/')('playwright'); }
+const [story, timing, out, ...r] = process.argv.slice(2), opt = (k, d) => { const i = r.indexOf('--' + k); return i < 0 ? d : r[i + 1]?.startsWith('--') || r[i + 1] === undefined ? true : r[i + 1]; };
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), three = path.resolve(opt('three')), fps = +opt('fps', 24), jobs = +opt('jobs', 4); fs.mkdirSync(out, { recursive: true });
+const mime = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json' }, map = { '/three/': three + '/', '/kit/': root + '/' };
+const srv = http.createServer((q, s) => { const u = decodeURIComponent(q.url.split('?')[0]); let f = u === '/timing.json' ? path.resolve(timing) : null; for (const k in map) if (u.startsWith(k)) { const p = path.normalize(map[k] + u.slice(k.length)); if (p.startsWith(map[k])) f = p; } if (!f || !fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': mime[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); });
+await new Promise(k => srv.listen(0, '127.0.0.1', k)); const url = `http://127.0.0.1:${srv.address().port}/kit/engine/index.html?timing=/timing.json&story=/kit/${path.relative(root, path.resolve(story))}`;
+const open = async () => { const b = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 960, height: 540 } }); p.on('console', m => m.type() === 'error' && console.error('page:', m.text().slice(0, 400))); await p.goto(url); await p.waitForFunction('window.ready||window.err', null, { timeout: 90000 }); const e = await p.evaluate('window.err'); if (e) { console.error(e); process.exit(1); } return [b, p]; };
+const grab = (p, t) => p.evaluate(t => window.shot(t), t).then(([n, d]) => [n, Buffer.from(d.split(',')[1], 'base64')]), t0 = Date.now();
+if (opt('stills')) {
+  const workers = await Promise.all(Array.from({ length: jobs }, open)), info = await workers[0][1].evaluate('window.info'), w = opt('stills'), want = w === true ? null : w.split(',');
+  const times = want && want.every(x => !isNaN(x)) ? want.map(Number) : info.shots.map(([n, a], i) => [n, a + ((info.shots[i + 1]?.[1] ?? info.duration) - a) * .72]).filter(([n]) => !want || want.includes(n)).map(x => x[1]);
+  let i = 0; await Promise.all(workers.map(async ([b, p]) => { while (i < times.length) { const t = times[i++], [n, d] = await grab(p, t); fs.writeFileSync(path.join(out, `${t.toFixed(2).padStart(6, '0')}_${n}.jpg`), d); } await b.close(); })); console.log(times.length, 'stills', ((Date.now() - t0) / 1000).toFixed(1) + 's', 'film', info.duration);
+} else {
+  const parts = Array.from({ length: jobs }, async (_, j) => { const [b, p] = await open(), { duration } = await p.evaluate('window.info'), N = Math.round(duration * fps), a = Math.round(N * j / jobs), z = Math.round(N * (j + 1) / jobs), f = path.join(out, `part${j}.mp4`);
+    const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', fps, '-c:v', 'mjpeg', '-i', '-', '-vf', `scale=${opt('size', '1920x1080').replace('x', ':')}:out_color_matrix=bt709:out_range=tv,format=yuv420p`, '-c:v', 'libx264', '-crf', '18', '-preset', 'veryfast', '-threads', '1', f], { stdio: ['pipe', 'inherit', 'inherit'] });
+    for (let i = a; i < z; i++) { const [, d] = await grab(p, i / fps); if (!ff.stdin.write(d)) await new Promise(k => ff.stdin.once('drain', k)); if ((i - a) % 60 === 0) console.log(`job ${j}: ${i - a}/${z - a} ${((Date.now() - t0) / 1000) | 0}s`); }
+    ff.stdin.end(); await new Promise(k => ff.on('close', k)); await b.close(); return f; });
+  const fs_ = await Promise.all(parts); fs.writeFileSync(path.join(out, 'parts.txt'), fs_.map(f => `file '${path.resolve(f)}'`).join('\n')); await new Promise(k => spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(out, 'parts.txt'), '-c', 'copy', path.join(out, 'picture.mp4')], { stdio: 'inherit' }).on('close', k)); console.log('done', ((Date.now() - t0) / 1000) | 0, 's');
+}
+srv.close(); process.exit(0);

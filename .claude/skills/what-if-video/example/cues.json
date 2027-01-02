@@ -1,0 +1,17 @@
+{
+  "sfx": [
+    ["pop", "homework.start", 0.0, 0.5], ["sweat", "nodog.start", 0.2, 0.5], ["giggle", "nodog.start", 1.6, 0.35],
+    ["scratch", "scratch.start", 0.6, 0.8], ["scratch", "scratch.start", 1.4, 0.9], ["scratch", "scratch.end", 0.1, 0.9], ["creak", "dog.start", -0.4, 0.7], ["pant", "dog.start", 0.5, 0.35],
+    ["ding", "collar.start", 0.25, 0.5], ["boom", "rule.start", -0.2, 0.55], ["ding", "rule.start", 1.8, 0.35],
+    ["whoosh", "test.start", -0.5, 0.5], ["pop", "test.start", -0.25, 0.5], ["birds", "test.start", -0.2, 0.3], ["sparkle", "july.end", 0.15, 0.6], ["wind", "july.end", 0.4, 0.35],
+    ["pop", "strong.start", -0.1, 0.5], ["whoosh", "strong.start", 1.6, 0.8], ["thud", "strong.start", 1.85, 0.9],
+    ["splash", "friday.start", -0.3, 0.45], ["vroom", "friday.start", 1.7, 0.5], ["bark", "friday.end", 0.15, 0.6], ["bark", "friday.end", 0.42, 0.55],
+    ["whooshdown", "before.start", -0.9, 0.5], ["clock", "before.start", 0.0, 0.3], ["plate", "sister.start", 1.2, 0.5],
+    ["knock", "soon2.end", 0.8, 1.0], ["knock", "soon2.end", 1.22, 1.0], ["knock", "soon2.end", 1.64, 1.0], ["growl", "soon2.end", 1.9, 0.35],
+    ["heart", "funeral.start", 0.0, 0.7], ["heart", "funeral.start", 0.85, 0.75], ["heart", "funeral.start", 1.6, 0.8], ["latch", "funeral.end", 1.95, 0.9], ["creak", "funeral.end", 2.75, 0.9], ["boom", "funeral.end", 3.25, 1.0]
+  ],
+  "music": [
+    ["sneaky", "homework.start", -0.35, "scratch.start", 0.5, 0.5], ["tense", "scratch.start", 0.9, "dog.start", -0.1, 0.45], ["sneaky", "dog.start", 0.1, "collar.end", 0.2, 0.4], ["tense", "rule.start", -0.2, "rule.end", 0.4, 0.55],
+    ["party", "test.start", -0.4, "friday.end", 0.75, 0.5], ["sad", "before.start", 0.2, "soon2.end", 0.6, 0.6], ["dread", "soon2.end", 2.0, "funeral.end", 3.25, 0.85]
+  ]
+}

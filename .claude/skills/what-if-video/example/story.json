@@ -1,0 +1,22 @@
+{
+  "title": "What If Every Lie You Told Came True?",
+  "voice": "am_michael",
+  "speed": 1.0,
+  "lines": [
+    {"id": "homework",  "text": "You tell your teacher a dog ate your homework.", "after": 0.25},
+    {"id": "nodog",     "text": "There is no dog. You have never owned a dog.", "after": 0.35},
+    {"id": "scratch",   "text": "Then something scratches at the classroom door.", "after": 0.9},
+    {"id": "dog",       "text": "It's a dog. With half your homework in its mouth.", "after": 0.3},
+    {"id": "collar",    "text": "And your last name on its collar.", "after": 0.6},
+    {"id": "rule",      "text": "Every lie you tell... comes true.", "after": 0.7},
+    {"id": "test",      "text": "So you test it. You tell a stranger it's about to snow.", "after": 0.3},
+    {"id": "july",      "text": "It's July.", "after": 1.7},
+    {"id": "strong",    "text": "You say you're the strongest kid in town.", "after": 1.2},
+    {"id": "friday",    "text": "By Friday, you have a pool, a sports car, and a dog named Homework.", "after": 0.9},
+    {"id": "before",    "text": "But there's one lie you told before any of this started.", "after": 0.6},
+    {"id": "sister",    "text": "Every night, your little sister sets a plate for Dad, and asks when he's coming home.", "after": 0.4},
+    {"id": "soon",      "text": "And every night, you tell her the same thing.", "after": 0.35},
+    {"id": "soon2",     "text": "Soon.", "after": 2.6},
+    {"id": "funeral",   "text": "You were at his funeral.", "after": 3.4}
+  ]
+}

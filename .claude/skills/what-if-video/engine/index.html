@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf8"><style>body{margin:0;background:#000}canvas{width:100vw}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import { Player } from './engine.js';
+try { const q = new URLSearchParams(location.search), { film } = await import(q.get('story')); await document.fonts.load('900 40px Inter');
+  const f = film(await (await fetch(q.get('timing'))).json()), p = new Player(f); window.info = { duration: f.duration, shots: f.shots.map(s => [s.name, s.at]) };
+  window.shot = (t, q = .93) => { const n = p.frame(t); return [n, p.c.toDataURL('image/jpeg', q)]; }; window.ready = 1; } catch (e) { window.err = e.stack || String(e); }
+</script>
