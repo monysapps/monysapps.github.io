@@ -81,8 +81,13 @@
 
   function draw() {
     const sale = $("sale").checked, by = $("sort").value;
-    const pick = exact => { const g = Finder.join(items.filter(i => i.exact === exact && (!sale || off(i) > 0))); return by === "off" ? g.sort((a, b) => off(b.top) - off(a.top) || a.top.price - b.top.price) : g; };
-    const all = pick(true), near = all.length < 8 ? pick(false).slice(0, 12) : [], shops = new Set(items.filter(i => i.exact).map(i => i.host)).size;
+    // Anything less than an exact match must also be near the top of its own shop's results.
+    const pick = tier => { const g = Finder.join(items.filter(i => i.tier === tier && (!tier || i.rank < 6) && (!sale || off(i) > 0))); return by === "off" ? g.sort((a, b) => off(b.top) - off(a.top) || a.top.price - b.top.price) : g; };
+    let near = [];
+    const all = pick(0), shops = new Set(items.filter(i => !i.tier).map(i => i.host)).size;
+    if (all.length < 8) near = pick(1).slice(0, 12);
+    if (!all.length && !near.length) near = pick(2).slice(0, 12);
+    $("tools").hidden = !busy && !items.length;
     $("status").textContent = busy ? `Checking shops, ${answered} of ${SHOPS.length} done` : all.length ? `${many(all.length, "match", "matches")} from ${many(shops, "shop", "shops")}${failed ? `. ${many(failed, "shop", "shops")} didn’t answer` : ""}` : "";
     let html = "";
     if (all.length) {
@@ -93,8 +98,8 @@
       if (all.length > count + 1) html += `<button type="button" class="pill soft more" id="more">Show more</button>`;
     } else if (busy) html = `<div class="grid" aria-hidden="true">${'<div class="ghost"></div>'.repeat(8)}</div>`;
     else if (failed === SHOPS.length) html = `<div class="none"><h3>The shops didn’t answer.</h3><p>Check your connection, then try again.</p><button type="button" class="pill" id="again">Try again</button></div>`;
-    else html = `<div class="none"><h3>No exact matches${sale ? " on sale" : ""}.</h3><p>Try fewer words, a different size or a higher budget.${near.length ? " These are close." : ""}</p></div>`;
-    if (near.length && !busy) html += `<h3 class="grp">Close matches</h3>${grid(near)}`;
+    else html = `<div class="none"><h3>No exact matches${sale ? " on sale" : ""}.</h3><p>${near.length ? "Here are the closest ones, cheapest first." : "Try fewer words, a different size or a higher budget."}</p></div>`;
+    if (near.length && !busy) html += `${all.length ? '<h3 class="grp">Close matches</h3>' : ""}${grid(near)}`;
     $("list").innerHTML = html;
   }
 
