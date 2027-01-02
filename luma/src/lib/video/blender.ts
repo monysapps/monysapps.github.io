@@ -27,9 +27,9 @@ async function fetchPlayback(peertubeId: string): Promise<Playback> {
   return toPlayback(INSTANCE, video, captions);
 }
 
-function toMovie({ peertubeId, fallbackSources, ...movie }: BlenderFilm): Movie {
+function toMovie({ peertubeId, testStreams, ...movie }: BlenderFilm): Movie {
   void peertubeId;
-  void fallbackSources;
+  void testStreams;
   return movie;
 }
 
@@ -51,14 +51,18 @@ export const blenderProvider: VideoProvider = {
     const film = blenderFilms.find((f) => f.id === id);
     if (!film) return null;
 
-    const fallback = film.fallbackSources ?? [];
+    const testStreams = film.testStreams ?? [];
     try {
       const playback = await fetchPlayback(film.peertubeId);
-      return { ...playback, sources: [...playback.sources, ...fallback] };
+      // HLS adapts to the connection, so it goes ahead of the fixed-size MP4.
+      const sources = [...playback.sources, ...testStreams].sort(
+        (a, b) => Number(b.type === "hls") - Number(a.type === "hls"),
+      );
+      return { ...playback, sources };
     } catch (error) {
-      if (fallback.length === 0) throw error;
-      console.warn(`[luma] Using the fallback stream for ${id}:`, error);
-      return { sources: fallback, captions: [] };
+      if (testStreams.length === 0) throw error;
+      console.warn(`[luma] Using only the test stream for ${id}:`, error);
+      return { sources: testStreams, captions: [] };
     }
   },
 };

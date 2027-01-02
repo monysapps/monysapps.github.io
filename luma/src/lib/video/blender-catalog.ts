@@ -3,13 +3,20 @@ import type { Movie, VideoSource } from "@/lib/types";
 export type BlenderFilm = Movie & {
   /** ID on video.blender.org, Blender's own PeerTube server. */
   peertubeId: string;
-  /** Public test streams of the same film, used if PeerTube is unreachable. */
-  fallbackSources?: VideoSource[];
+  /** Public HLS test streams of the same film, for those PeerTube only has as MP4. */
+  testStreams?: VideoSource[];
 };
 
 const cc = (version: string, attribution: string) => ({
   name: `CC BY ${version}`,
   url: `https://creativecommons.org/licenses/by/${version}/`,
+  attribution,
+});
+
+/** Blender Studio publishes these as CC BY without naming a version on the film. */
+const studioCc = (attribution: string) => ({
+  name: "CC BY",
+  url: "https://studio.blender.org/remixing/",
   attribution,
 });
 
@@ -38,19 +45,12 @@ export const blenderFilms: BlenderFilm[] = [
     license: cc("3.0", "© Blender Foundation | durian.blender.org"),
     homepage: "https://durian.blender.org/",
     peertubeId: "2PcJe5aZqozRvH7MJ8BTmC",
-    fallbackSources: [
-      {
-        type: "hls",
-        url: "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8",
-        label: "Bitmovin test stream",
-      },
-    ],
   },
   {
     id: "big-buck-bunny",
     title: "Big Buck Bunny",
     year: 2008,
-    runtimeSeconds: 596,
+    runtimeSeconds: 634,
     genres: ["Comedy", "Family"],
     tagline: "Gentle giant. Short fuse.",
     synopsis:
@@ -61,8 +61,8 @@ export const blenderFilms: BlenderFilm[] = [
     artwork: art("big-buck-bunny", 813, 412),
     license: cc("3.0", "© 2008 Blender Foundation | www.bigbuckbunny.org"),
     homepage: "https://peach.blender.org/",
-    peertubeId: "bf1f3fb5-b119-4f9f-9930-8e20e892b898",
-    fallbackSources: [
+    peertubeId: "6402b77c-b61f-4a06-96ca-c8420a2becf4",
+    testStreams: [
       {
         type: "hls",
         url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
@@ -79,7 +79,7 @@ export const blenderFilms: BlenderFilm[] = [
     tagline: "Winter does not leave on its own.",
     synopsis:
       "High in the mountains, a shepherd girl and her dog set out to face the ancient spirits that hold the seasons in place, and to wake the spring.",
-    director: "Andreas Goralczyk",
+    director: "Andy Goralczyk",
     studio: "Blender Animation Studio",
     dialogue: null,
     artwork: art("spring", 758, 298),
@@ -100,7 +100,7 @@ export const blenderFilms: BlenderFilm[] = [
     studio: "Blender Institute",
     dialogue: "English",
     artwork: art("cosmos-laundromat", 848, 256),
-    license: cc("4.0", "(CC) Blender Foundation | gooseberry.blender.org"),
+    license: studioCc("(CC) Blender Foundation | gooseberry.blender.org"),
     homepage: "https://studio.blender.org/films/cosmos-laundromat/",
     peertubeId: "wfW3bDTkUhQKRnEfT9Wpeq",
   },
@@ -120,7 +120,7 @@ export const blenderFilms: BlenderFilm[] = [
     license: cc("3.0", "(CC) Blender Foundation | mango.blender.org"),
     homepage: "https://mango.blender.org/",
     peertubeId: "8533ea43-4271-4a57-9694-e9d0b35e1aa1",
-    fallbackSources: [
+    testStreams: [
       {
         type: "hls",
         url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
@@ -141,7 +141,7 @@ export const blenderFilms: BlenderFilm[] = [
     studio: "Blender Studio",
     dialogue: "English",
     artwork: art("sprite-fright", 774, 458),
-    license: cc("4.0", "(CC) Blender Foundation | studio.blender.org"),
+    license: studioCc("(CC) Blender Foundation | studio.blender.org"),
     homepage: "https://studio.blender.org/films/sprite-fright/",
     peertubeId: "mziZQzmf95pGMSqk7BPZvi",
   },
@@ -156,7 +156,7 @@ export const blenderFilms: BlenderFilm[] = [
       "In an energy-scarce dystopia, a destitute old man breaks into a battery factory. A deadly security droid is waiting for him, and only one of them can leave with the power.",
     studio: "Blender Studio",
     artwork: art("charge", 849, 124),
-    license: cc("4.0", "(CC) Blender Foundation | studio.blender.org"),
+    license: studioCc("(CC) Blender Foundation | studio.blender.org"),
     homepage: "https://studio.blender.org/projects/charge/",
     peertubeId: "04da454b-9893-4184-98f3-248d00625efe",
   },
@@ -171,7 +171,7 @@ export const blenderFilms: BlenderFilm[] = [
       "An uptight engineer gets an unwelcome visit from an enthusiastic would-be pilot. Moments later both of them are airborne in a homemade space shuttle that nobody is really flying.",
     studio: "Blender Studio",
     artwork: art("wing-it", 842, 437),
-    license: cc("4.0", "(CC) Blender Foundation | studio.blender.org"),
+    license: studioCc("(CC) Blender Foundation | studio.blender.org"),
     homepage: "https://studio.blender.org/projects/wing-it/",
     peertubeId: "pkDDcE7HiLU3UTGmRV1nJG",
   },
@@ -188,7 +188,7 @@ export const blenderFilms: BlenderFilm[] = [
     studio: "Blender Institute",
     dialogue: null,
     artwork: art("caminandes-llamigos", 958, 304),
-    license: cc("4.0", "(CC) Blender Foundation | www.caminandes.com"),
+    license: studioCc("(CC) Blender Foundation | www.caminandes.com"),
     homepage: "https://studio.blender.org/films/caminandes-3/",
     peertubeId: "5ruRYckTcQMTMQvyqMnVsr",
   },

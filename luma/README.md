@@ -65,9 +65,12 @@ On the other pages, `←` and `→` move between the films in a row.
 PeerTube server, for a film's stream and captions. The browser then plays the stream directly from
 there. If a source fails, the player tries the next one:
 
-1. The HLS stream from video.blender.org
-2. An MP4 from video.blender.org
-3. A public HLS test stream (Sintel, Big Buck Bunny and Tears of Steel only)
+1. The HLS stream from video.blender.org (currently Charge and Wing It!)
+2. A public HLS test stream (Big Buck Bunny and Tears of Steel)
+3. The MP4 from video.blender.org (every film)
+
+Captions depend on what Blender has uploaded. At the moment only Sprite Fright has them, in English,
+German, Spanish and Italian. Others will appear in the player as soon as they exist on the server.
 
 There are no torrents, scrapers or DRM workarounds, and there shouldn't be.
 

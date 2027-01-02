@@ -11,8 +11,8 @@ export function SiteFooter() {
           <a className={link} href="https://studio.blender.org/films/">
             Blender Foundation
           </a>
-          , streamed from Blender’s own video server. Each film’s page carries its licence and
-          credit.
+          , streamed from Blender’s own video server or a public test stream. Each film’s page carries
+          its licence and credit.
         </p>
         {isTmdbEnabled() && (
           <p>
